@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report — LLM Discoverability Analyzer</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg-ornament bg-ornament-a" aria-hidden="true"></div>
+  <div class="bg-ornament bg-ornament-b" aria-hidden="true"></div>
+  <div class="bg-ornament bg-ornament-c" aria-hidden="true"></div>
+
+  <div class="report-container">
+
+    <!-- Header -->
+    <div class="report-header panel">
+      <a href="/" class="back-link">← Analyze another site</a>
+      <h1>Discoverability Report</h1>
+      <p class="analyzed-url">Analyzed: <strong><%= url %></strong></p>
+    </div>
+
+    <!-- Overall Score -->
+    <div class="score-banner panel">
+      <div class="overall-score">
+        <span class="score-number"><%= report.scores.overallScore.score %></span>
+        <span class="score-max">/ 50</span>
+      </div>
+      <p class="score-label">Overall LLM Discoverability Score</p>
+      <p class="score-comment"><%= report.scores.overallScore.comment %></p>
+    </div>
+
+    <!-- AI Perception Section -->
+    <div class="section panel">
+      <h2>🤖 Current AI Perception</h2>
+      <p class="section-desc">This is how an AI system like ChatGPT or Gemini would currently describe this brand.</p>
+
+      <div class="perception-box">
+        <p class="perception-summary">"<%= report.aiPerception.summary %>"</p>
+      </div>
+
+      <div class="two-col">
+        <div class="info-card">
+          <h3>Brand Clarity</h3>
+          <p><%= report.aiPerception.brandClarity %></p>
+        </div>
+        <div class="info-card warning">
+          <h3>Knowledge Gaps</h3>
+          <ul>
+            <% report.aiPerception.knowledgeGaps.forEach(gap => { %>
+              <li><%= gap %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score Breakdown -->
+    <div class="section panel">
+      <h2>📊 Score Breakdown</h2>
+      <div class="scores-grid">
+        <% const scoreKeys = ['metadataQuality', 'contentStructure', 'aeoReadiness', 'entitySignals', 'schemaMarkup']; %>
+        <% const scoreLabels = { metadataQuality: 'Metadata Quality', contentStructure: 'Content Structure', aeoReadiness: 'AEO Readiness', entitySignals: 'Entity Signals', schemaMarkup: 'Schema Markup' }; %>
+        <% scoreKeys.forEach(key => { %>
+          <div class="score-card">
+            <div class="score-top">
+              <span class="score-name"><%= scoreLabels[key] %></span>
+              <span class="score-val"><%= report.scores[key].score %><small>/<%= report.scores[key].max %></small></span>
+            </div>
+            <div class="score-bar">
+              <div class="score-fill" style="width: <%= (report.scores[key].score / report.scores[key].max) * 100 %>%"></div>
+            </div>
+            <p class="score-comment-text"><%= report.scores[key].comment %></p>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Strengths -->
+    <div class="section panel">
+      <h2>✅ Strengths</h2>
+      <ul class="strengths-list">
+        <% report.strengths.forEach(s => { %>
+          <li><%= s %></li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="section panel">
+      <h2>🔧 Recommendations</h2>
+      <div class="recs-list">
+        <% report.recommendations.forEach(rec => { %>
+          <div class="rec-card">
+            <div class="rec-header">
+              <span class="rec-priority priority-<%= rec.priority.toLowerCase() %>"><%= rec.priority %></span>
+              <span class="rec-area"><%= rec.area %></span>
+            </div>
+            <p class="rec-issue"><strong>Issue:</strong> <%= rec.issue %></p>
+            <p class="rec-fix"><strong>Fix:</strong> <%= rec.fix %></p>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- AEO Tips -->
+    <div class="section panel">
+      <h2>💡 AEO Quick Wins</h2>
+      <ul class="tips-list">
+        <% report.aeoTips.forEach(tip => { %>
+          <li><%= tip %></li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <!-- Raw Signals -->
+    <div class="section panel">
+      <h2>🔍 Detected Signals</h2>
+      <div class="signals-grid">
+        <div class="signal"><span class="label">Page Title</span><span class="value"><%= siteData.title %></span></div>
+        <div class="signal"><span class="label">Meta Description</span><span class="value"><%= siteData.metaDescription %></span></div>
+        <div class="signal"><span class="label">H1 Headings</span><span class="value"><%= siteData.h1s.join(', ') || 'None' %></span></div>
+        <div class="signal"><span class="label">Schema Types</span><span class="value"><%= siteData.schemaTypes.join(', ') || 'None detected' %></span></div>
+        <div class="signal"><span class="label">FAQ Detected</span><span class="value"><%= siteData.hasFAQ ? 'Yes ✓' : 'No ✗' %></span></div>
+        <div class="signal"><span class="label">Internal Links</span><span class="value"><%= siteData.internalLinksCount %></span></div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

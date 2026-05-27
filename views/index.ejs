@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LLM Discoverability Analyzer</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg-ornament bg-ornament-a" aria-hidden="true"></div>
+  <div class="bg-ornament bg-ornament-b" aria-hidden="true"></div>
+  <div class="bg-ornament bg-ornament-c" aria-hidden="true"></div>
+
+  <main class="home-layout">
+    <section class="hero">
+      <div class="hero-content panel">
+        <div class="badge">AEO + SEO Research Tool</div>
+        <h1>LLM Discoverability Analyzer</h1>
+        <p class="subtitle">
+          See how AI systems like ChatGPT, Gemini, and Perplexity currently perceive your website —
+          and what to fix to improve your AI search visibility.
+        </p>
+
+        <form action="/analyze" method="POST" class="input-form">
+          <input
+            type="url"
+            name="url"
+            placeholder="https://yourwebsite.com"
+            required
+            class="url-input"
+          />
+          <button type="submit" class="analyze-btn">Analyze</button>
+        </form>
+
+        <% if (locals.error) { %>
+          <p class="error-msg"><%= error %></p>
+        <% } %>
+
+        <div id="loading-state" class="loading-state" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progress-percent">0%</span>
+          </div>
+          <p id="loading-message" class="loading-message">Fetching website content...</p>
+        </div>
+
+        <div class="features">
+          <span>✦ AI Perception Simulation</span>
+          <span>✦ AEO Readiness Score</span>
+          <span>✦ Schema Detection</span>
+          <span>✦ Actionable Fixes</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="scoring-explainer panel" aria-labelledby="scoring-explainer-title">
+      <div class="explainer-header">
+        <h2 id="scoring-explainer-title">How Scoring Works</h2>
+        <p>Each report blends technical checks and AI interpretation across five core dimensions.</p>
+      </div>
+
+      <div class="explainer-grid">
+        <article class="explainer-card">
+          <h3>Metadata Quality</h3>
+          <p>Measures title tags, descriptions, and other metadata clarity that helps AI quickly understand your page intent.</p>
+        </article>
+        <article class="explainer-card">
+          <h3>Content Structure</h3>
+          <p>Checks heading hierarchy and page organization so content is easy to parse and summarize accurately.</p>
+        </article>
+        <article class="explainer-card">
+          <h3>AEO Readiness</h3>
+          <p>Evaluates whether your copy appears answer-focused and ready for AI answer engines and snippets.</p>
+        </article>
+        <article class="explainer-card">
+          <h3>Entity Signals</h3>
+          <p>Looks for meaningful named entities and context that improve how AI systems classify your topic authority.</p>
+        </article>
+        <article class="explainer-card">
+          <h3>Schema Markup</h3>
+          <p>Assesses structured data presence and quality so machine-readable context is available to downstream systems.</p>
+        </article>
+      </div>
+
+      <div class="score-bands" aria-label="Overall score bands">
+        <h3>Overall Score Bands (out of 50)</h3>
+        <ul>
+          <li><span class="band-range">0-20</span><span class="band-label">Low discoverability</span></li>
+          <li><span class="band-range">21-35</span><span class="band-label">Moderate discoverability</span></li>
+          <li><span class="band-range">36-45</span><span class="band-label">Strong discoverability</span></li>
+          <li><span class="band-range">46-50</span><span class="band-label">Excellent discoverability</span></li>
+        </ul>
+      </div>
+
+      <p class="score-disclaimer">
+        Scores are heuristic guidance based on visible page signals and AI interpretation, not an official ranking from search engines.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.querySelector('.input-form');
+      const input = document.querySelector('.url-input');
+      const submitBtn = document.querySelector('.analyze-btn');
+      const loadingState = document.getElementById('loading-state');
+      const progressFill = document.getElementById('progress-fill');
+      const progressPercent = document.getElementById('progress-percent');
+      const loadingMessage = document.getElementById('loading-message');
+      const progressTrack = loadingState ? loadingState.querySelector('.progress-track') : null;
+      const errorMessage = document.querySelector('.error-msg');
+
+      if (!form || !input || !submitBtn || !loadingState || !progressTrack || !progressFill || !progressPercent || !loadingMessage) {
+        return;
+      }
+
+      const statusMessages = [
+        'Fetching website content...',
+        'Extracting SEO and schema signals...',
+        'Analyzing with AI model...',
+        'Scoring discoverability factors...',
+        'Finalizing your report...'
+      ];
+
+      const originalButtonText = submitBtn.textContent;
+      let isSubmitting = false;
+      let progressInterval = null;
+      let messageInterval = null;
+      let progress = 0;
+      let messageIndex = 0;
+      let startTime = 0;
+
+      function setProgress(nextValue) {
+        progress = Math.max(0, Math.min(97, nextValue));
+        progressFill.style.width = progress + '%';
+        progressPercent.textContent = Math.floor(progress) + '%';
+        progressTrack.setAttribute('aria-valuenow', String(Math.floor(progress)));
+      }
+
+      function startSimulatedProgress() {
+        startTime = Date.now();
+        setProgress(0);
+        loadingMessage.textContent = statusMessages[0];
+
+        if (progressInterval) {
+          clearInterval(progressInterval);
+        }
+        if (messageInterval) {
+          clearInterval(messageInterval);
+        }
+
+        progressInterval = setInterval(function () {
+          const elapsed = Date.now() - startTime;
+          let target;
+
+          if (elapsed <= 4000) {
+            target = Math.min(65, (elapsed / 4000) * 65);
+          } else if (elapsed <= 12000) {
+            target = 65 + ((elapsed - 4000) / 8000) * 25;
+          } else {
+            target = 90 + ((elapsed - 12000) / 15000) * 7;
+          }
+
+          const cappedTarget = Math.min(97, target);
+          const nextValue = progress + Math.max(0.4, (cappedTarget - progress) * 0.2);
+          setProgress(Math.min(cappedTarget, nextValue));
+        }, 140);
+
+        messageInterval = setInterval(function () {
+          messageIndex = (messageIndex + 1) % statusMessages.length;
+          loadingMessage.textContent = statusMessages[messageIndex];
+        }, 1500);
+      }
+
+      form.addEventListener('submit', function (event) {
+        if (isSubmitting) {
+          event.preventDefault();
+          return;
+        }
+
+        isSubmitting = true;
+
+        if (errorMessage) {
+          errorMessage.hidden = true;
+        }
+
+        loadingState.hidden = false;
+        // Keep native form serialization intact: disabled inputs are not submitted.
+        input.readOnly = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Analyzing...';
+
+        startSimulatedProgress();
+      });
+
+      window.addEventListener('pageshow', function () {
+        if (!isSubmitting) {
+          submitBtn.textContent = originalButtonText;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
